@@ -26,7 +26,8 @@ Sample jewellery website, one of the portfolio demos. React 19, TypeScript, Vite
 | `src/jewel/gem.ts`, `outline.ts` | Cut stones: a convex solid whose shader follows light inside it (refraction, total internal reflection, colour split) |
 | `src/jewel/studio.ts` | Lighting made from code: soft panels for gold, small bright lamps for stones |
 | `src/jewel/build.ts` | Every ring setting and ready piece, from code |
-| `src/jewel/view.ts` | Renderer, build-up, drag to turn, glints |
+| `src/jewel/scene.ts` | Renderer, turning, glints. Touches no page objects, so it can run in a worker (`scene.worker.ts`) |
+| `src/jewel/view.ts` | The page's half: canvas, size, drag. Starts the worker, or draws on the page where a worker cannot |
 | `src/jewel/stills.ts` | Dev only: draws the pictures in `public/pieces/` |
 | `src/jewel/film.ts` | Dev only: the opening film (rough stone, four cuts, set into its ring), saved frame by frame into `public/intro.mp4` |
 | `src/JewelStage.tsx` | Picture or live 3D |
@@ -41,6 +42,7 @@ To remake the film: in the dev server call `const f = await mountFilm(720, 2)` f
 ## Progress
 
 - 2026-12-21: new opening: a film of a rough stone cut and set into its ring (replaces the line drawing; home page only).
+- 2026-12-22: 3D moved to a worker. Starting it had frozen the page for up to half a second.
 - 2026-12-21: first version: home, ring designer, collection, ring size, about, visit; ray-traced stones; price split.
 
 ## Still to do
