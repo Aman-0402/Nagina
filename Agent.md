@@ -1,0 +1,44 @@
+# Agent.md: Nagina
+
+Sample jewellery website, one of the portfolio demos. React 19, TypeScript, Vite 8, three.js (no framework), lucide-react, plain CSS in `src/index.css`. No Tailwind. Plum velvet, rani pink and gold; Marcellus and Mukta.
+
+## Rules
+
+- **Commit and push to `origin/main` after every change**, without waiting to be asked.
+- **No co-author.** No `Co-Authored-By` line or any other co-author or tool attribution in commits.
+- Add an entry to "Progress" below with every change, and keep "Still to do" current.
+- Keep `noindex`. No real business's name, prices or photos, no invented reviews or ratings. No online payment.
+- Rates are samples and must stay labelled as samples. Do not claim a hallmark registration or certificate the sample shop does not have.
+- This repository is public: no lead data, no secrets.
+- Respect `prefers-reduced-motion`. Keep the page free of sideways scroll from 320px to 2560px.
+- Content width is 1450px (`.wrap` in `src/index.css`), chosen by the owner. Phones matter most: check every change at 390px.
+
+## Commands
+
+`npm run dev` (:5194), `npm test`, `npm run check`, `npm run build`. A push to `main` deploys through `.github/workflows/pages.yml`.
+
+## Map
+
+| File | What |
+|---|---|
+| `src/site.ts` | All content: place, rates, gold, stones, shapes, settings, carats, ready pieces |
+| `src/logic.js` | Price split, exchange value, ring sizes, address parsing, shop hours (tests in `test/`) |
+| `src/jewel/gem.ts`, `outline.ts` | Cut stones: a convex solid whose shader follows light inside it (refraction, total internal reflection, colour split) |
+| `src/jewel/studio.ts` | Lighting made from code: soft panels for gold, small bright lamps for stones |
+| `src/jewel/build.ts` | Every ring setting and ready piece, from code |
+| `src/jewel/view.ts` | Renderer, build-up, drag to turn, glints |
+| `src/jewel/stills.ts` | Dev only: draws the pictures in `public/pieces/` |
+| `src/JewelStage.tsx` | Picture or live 3D |
+| `src/Header.tsx` | Top bar; below 900px the pages sit in a panel behind one button |
+| `src/Home.tsx`, `Designer.tsx`, `Collection.tsx`, `Size.tsx`, `Pages.tsx` | Home; ring designer; collection, 3D window and tray; size finder; about and visit |
+| `src/Intro.tsx` | The stone that is cut facet by facet, once per visit; `?intro` replays it |
+
+Each page is its own HTML file (`data-page` picks what to show). Phones see pictures and load three.js only after a change, "Turn it in 3D" or opening a piece. After changing how a piece looks, draw its picture again: in the dev server call `mountStill(id, 900)` from `src/jewel/stills.ts`, screenshot with a transparent background and save as 800px WebP.
+
+## Progress
+
+- 2026-12-21: first version: home, ring designer, collection, ring size, about, visit; ray-traced stones; price split.
+
+## Still to do
+
+- A real shop's name, phone, address, BIS registration, daily gold rate, stone prices and its own photos before use.
