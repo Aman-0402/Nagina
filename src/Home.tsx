@@ -63,7 +63,7 @@ export function Home() {
             </div>
           </div>
           <div className="hero-ring">
-            <JewelStage spec={ring} still="ring-halo" alt={`A ${describe(ring)}`} sway assemble />
+            <JewelStage spec={ring} still="ring-halo" alt={`A ${describe(ring)}`} sway />
             <div className="try">
               <div className="swatches" role="group" aria-label="Stone">
                 {HERO_STONES.map((s) => <button key={s.id} type="button" style={{ background: s.swatch }} aria-label={s.name} title={s.name} aria-pressed={ring.stone === s.id} onClick={() => set({ stone: s.id })} />)}

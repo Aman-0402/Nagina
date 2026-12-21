@@ -58,9 +58,9 @@ export function makeKit(env: THREE.CubeTexture, bounces: number) {
 }
 export type Kit = ReturnType<typeof makeKit>;
 
-/** Mark a part for the build-up: it appears after `delay` seconds, falling from `rise` above. */
-function tag<T extends THREE.Object3D>(o: T, delay: number, rise = 0) {
-  o.userData.build = { delay, rise, y: o.position.y, s: o.scale.clone() };
+/** Mark a part for the opening film: it appears after `delay` seconds (see film.ts). */
+function tag<T extends THREE.Object3D>(o: T, delay: number) {
+  o.userData.build = { delay, y: o.position.y, s: o.scale.clone() };
   return o;
 }
 
@@ -126,7 +126,7 @@ function setStone(kit: Kit, shape: ShapeId, stone: StoneId, r: number, metal: Me
   const holder = tag(new THREE.Group(), delay - 0.4);
   const gem = mesh(kit.shape(shape), kit.gem(shape, stone));
   gem.scale.setScalar(r);
-  group.add(holder, tag(gem, delay, 2.2 * Math.max(r, 0.25)));
+  group.add(holder, tag(gem, delay));
 
   if (setting === "bezel") {
     holder.add(

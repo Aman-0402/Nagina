@@ -1,4 +1,4 @@
-// Draws one piece: builds it up on first show, turns with a drag, and lets it glint.
+// Draws one piece: turns it with a drag and lets it glint.
 // Frames are drawn only while it is on screen.
 import * as THREE from "three";
 import type { Kind, Ring } from "../site";
@@ -9,7 +9,6 @@ export type Spec = Ring | { piece: string; kind: Kind };
 export type View = { show: (spec: Spec) => void; dispose: () => void };
 
 const clamp = THREE.MathUtils.clamp;
-const easeOut = (t: number) => 1 - (1 - t) ** 3;
 /** Which way each sort of piece is looked at: turn, then height of the eye (radians). */
 const ANGLES: Record<Kind | "design", [number, number]> = {
   design: [-0.5, 0.58],
@@ -48,7 +47,7 @@ function starTexture() {
 export function startView(
   host: HTMLElement,
   spec: Spec,
-  { sway = false, assemble = false, glint = true, onReady = () => {}, onLost = () => {} } = {},
+  { sway = false, glint = true, onReady = () => {}, onLost = () => {} } = {},
 ): View {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -74,8 +73,6 @@ export function startView(
 
   let current = spec;
   let jewel: THREE.Group | null = null;
-  let builtAt = performance.now();
-  let dropping = assemble && !still;
   let distance = 0;
   let goal = 10;
   let size = 1;
@@ -110,23 +107,6 @@ export function startView(
     frame();
   }
 
-  /** Parts grow in and stones drop into place. Returns true while that runs. */
-  function animate(t: number) {
-    const since = (t - builtAt) / 1000;
-    let busy = false;
-    jewel?.traverse((o) => {
-      const b = o.userData.build as { delay: number; rise: number; y: number; s: THREE.Vector3 } | undefined;
-      if (!b) return;
-      const k = dropping ? clamp((since - b.delay) / 0.7, 0, 1) : 1;
-      if (k < 1) busy = true;
-      o.visible = k > 0;
-      o.position.y = b.y + (1 - easeOut(k)) * b.rise;
-      o.scale.copy(b.s).multiplyScalar(b.rise ? 1 : 0.5 + 0.5 * easeOut(k));
-    });
-    if (dropping && !busy) dropping = false;
-    return busy;
-  }
-
   let raf = 0;
   let onScreen = true;
   let ready = false;
@@ -142,7 +122,7 @@ export function startView(
     raf = 0;
     const step = clamp((t - (last || t)) / 16.7, 0.2, 3);
     last = t;
-    let moving = animate(t);
+    let moving = false;
     if (!down && Math.abs(spin) > 0.0005) {
       turn += spin * step;
       spin *= 0.93 ** step;
@@ -164,7 +144,7 @@ export function startView(
       const spots = (jewel?.userData.glints ?? []) as THREE.Vector3[];
       stars.forEach((s, i) => {
         const at = spots[i];
-        const flash = at && glint && !dropping ? Math.max(0, Math.sin(yaw * 9 + i * 2.3 + (still ? 0 : t / 620))) ** 24 : 0;
+        const flash = at && glint ? Math.max(0, Math.sin(yaw * 9 + i * 2.3 + (still ? 0 : t / 620))) ** 24 : 0;
         s.visible = flash > 0.02;
         if (!s.visible) return;
         s.position.copy(at).applyAxisAngle(turntable.up, yaw);
@@ -226,11 +206,8 @@ export function startView(
   (async () => {
     rebuild();
     await renderer.compileAsync(scene, camera);
-    // Do not build the ring up where nobody can see it: wait for the welcome screen to leave.
-    while (assemble && !gone && document.documentElement.classList.contains("intro")) await new Promise((r) => setTimeout(r, 100));
     if (gone) return;
     ready = true;
-    builtAt = performance.now();
     wake();
     requestAnimationFrame(() => requestAnimationFrame(() => !gone && onReady()));
   })().catch(onLost);
@@ -240,7 +217,6 @@ export function startView(
       if (keyOf(next) === keyOf(current)) return;
       current = next;
       if (!ready) return;
-      dropping = false;
       rebuild();
       lastDraw = 0;
       wake();

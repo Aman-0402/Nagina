@@ -6,13 +6,13 @@ import { picture } from "./shared";
 const can3D = () => typeof WebGL2RenderingContext !== "undefined";
 const wide = () => matchMedia("(min-width: 760px)").matches;
 
-type Props = { spec: Spec; still: string; alt: string; sway?: boolean; assemble?: boolean; auto?: boolean };
+type Props = { spec: Spec; still: string; alt: string; sway?: boolean; auto?: boolean };
 
 /**
  * One piece. Wide screens draw it in 3D. Phones show a picture and load 3D only when the
  * visitor changes something or asks to turn it.
  */
-export function JewelStage({ spec, still, alt, sway = false, assemble = false, auto = false }: Props) {
+export function JewelStage({ spec, still, alt, sway = false, auto = false }: Props) {
   const [live, setLive] = useState(() => can3D() && (auto || wide()));
   const [ready, setReady] = useState(false);
   const host = useRef<HTMLDivElement>(null);
@@ -30,11 +30,12 @@ export function JewelStage({ spec, still, alt, sway = false, assemble = false, a
     if (!live) return;
     let gone = false;
     import("./jewel/view")
-      .then(({ startView }) => {
+      .then(async ({ startView }) => {
+        // Setting up 3D stalls a slow machine for a moment: not while the opening film is playing.
+        while (!gone && document.documentElement.classList.contains("intro")) await new Promise((r) => setTimeout(r, 100));
         if (gone || !host.current) return;
         view.current = startView(host.current, latest.current, {
           sway,
-          assemble: assemble && wide(),
           onReady: () => setReady(true),
           onLost: () => setLive(false),
         });
@@ -46,13 +47,11 @@ export function JewelStage({ spec, still, alt, sway = false, assemble = false, a
       view.current = null;
       setReady(false);
     };
-  }, [live, sway, assemble]);
+  }, [live, sway]);
 
-  // A screen that builds the ring up should not show the finished picture first.
-  const showPicture = !ready && !(live && assemble && wide());
   return (
     <div className="stage">
-      {showPicture && <img src={picture(still)} alt={alt} width={800} height={800} fetchPriority="high" />}
+      {!ready && <img src={picture(still)} alt={alt} width={800} height={800} fetchPriority="high" />}
       <div ref={host} className="stage-canvas" data-ready={ready || undefined} role={ready ? "img" : undefined} aria-label={ready ? `${alt}. Drag to turn.` : undefined} />
       {!live && can3D() && (
         <button type="button" className="stage-open" onClick={() => setLive(true)}><Rotate3d size={16} aria-hidden />Turn it in 3D</button>

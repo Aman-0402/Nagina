@@ -261,25 +261,36 @@ form p { margin: 0; }
 .status { display: inline-block; padding: 0.2rem 0.9rem; border-radius: 999px; font-weight: 700; background: #fbdfd0; }
 .status[data-open="true"] { background: #d6ecd2; }
 
-/* Intro: the stone is drawn facet by facet, then the velvet box opens */
-.intro-screen { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; color: #fff; animation: intro-gone 0.01s linear 2.85s forwards; }
-.lid { position: absolute; left: 0; right: 0; height: calc(50% + 1px); background: var(--velvet); }
-.top-lid { top: 0; animation: lid-up 0.6s cubic-bezier(0.7, 0, 0.3, 1) 2.2s forwards; }
-.bottom-lid { bottom: 0; animation: lid-down 0.6s cubic-bezier(0.7, 0, 0.3, 1) 2.2s forwards; }
-.intro-stone { position: relative; display: grid; justify-items: center; animation: fade-out 0.25s ease 2.05s forwards; }
-.intro-stone svg { width: min(52vw, 240px); overflow: visible; }
-.intro-stone path { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 0.8s ease forwards; }
-.intro-stone path.i-fill { stroke: none; fill: rgb(232 189 106 / 0.22); opacity: 0; animation: appear 0.5s ease 1.35s forwards; }
-.intro-stone path.i-glint { stroke: none; fill: #fff; transform-box: fill-box; transform-origin: center; transform: scale(0); animation: glint 0.6s ease 1.55s forwards; }
-.intro-stone p { font-family: var(--display); font-size: 2.8rem; color: var(--gold); margin: 0.5rem 0 0; opacity: 0; animation: appear 0.5s ease 1.2s forwards; }
-.intro-screen button { position: absolute; right: 1.25rem; bottom: 1.25rem; min-height: 44px; padding: 0 1.25rem; border: 1.5px solid rgb(255 255 255 / 0.6); border-radius: 999px; background: transparent; font-weight: 700; }
+/* Intro: the film of the stone being cut and set, then the velvet box opens */
+.intro-screen { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; color: #fff; }
+.lid { position: absolute; left: 0; right: 0; height: calc(50% + 1px); background: var(--velvet); transition: transform 0.65s cubic-bezier(0.7, 0, 0.3, 1); }
+.top-lid { top: 0; }
+.bottom-lid { bottom: 0; }
+.intro-screen[data-leaving] .top-lid { transform: translateY(-101%); }
+.intro-screen[data-leaving] .bottom-lid { transform: translateY(101%); }
+.intro-stage { position: relative; display: grid; justify-items: center; transition: opacity 0.3s ease, transform 0.6s ease; }
+.intro-screen[data-leaving] .intro-stage { opacity: 0; transform: scale(1.12); }
+.intro-screen[data-leaving] > button { opacity: 0; }
+.intro-stage video {
+  display: block; width: min(100vw, 72svh, 720px); aspect-ratio: 1; object-fit: cover;
+  -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%); mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
+}
+.intro-words { display: grid; justify-items: center; min-height: 4.5rem; margin-top: -1.5rem; }
+.intro-words > * { grid-area: 1 / 1; align-self: center; margin: 0; }
+.intro-words ol { display: flex; gap: 2rem; font-family: var(--display); font-size: 1.35rem; transition: opacity 0.3s ease; }
+.intro-words ol[data-hidden] { opacity: 0; }
+.intro-words li { color: rgb(255 255 255 / 0.6); border-bottom: 2px solid transparent; padding-bottom: 0.2rem; transition: color 0.25s ease, border-color 0.25s ease; }
+.intro-words li[data-done] { color: rgb(255 255 255 / 0.85); }
+.intro-words li[data-on] { color: var(--gold); border-color: var(--gold); }
+.intro-name { font-family: var(--display); font-size: 3.2rem; color: var(--gold); line-height: 1.2; }
+.intro-words .intro-name { opacity: 0; transform: translateY(10px); letter-spacing: 0.3em; transition: opacity 0.5s ease, transform 0.5s ease, letter-spacing 0.9s ease; }
+.intro-words .intro-name[data-on] { opacity: 1; transform: none; letter-spacing: 0.06em; }
+.intro-drawn { display: grid; justify-items: center; }
+.intro-drawn svg { width: min(52vw, 240px); overflow: visible; }
+.intro-drawn path { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 0.8s ease forwards; }
+.intro-drawn p { margin: 0.5rem 0 0; }
+.intro-screen > button { position: absolute; right: 1.25rem; bottom: 1.25rem; min-height: 44px; padding: 0 1.25rem; border: 1.5px solid rgb(255 255 255 / 0.6); border-radius: 999px; background: transparent; font-weight: 700; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes appear { to { opacity: 1; } }
-@keyframes glint { 50% { transform: scale(1) rotate(45deg); } 100% { transform: scale(0.55) rotate(90deg); } }
-@keyframes fade-out { to { opacity: 0; } }
-@keyframes lid-up { to { transform: translateY(-101%); } }
-@keyframes lid-down { to { transform: translateY(101%); } }
-@keyframes intro-gone { to { visibility: hidden; } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 1100px) {

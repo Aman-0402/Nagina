@@ -6,7 +6,7 @@ import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js"
 import type { ShapeId } from "../site";
 import { outline } from "./outline";
 
-const MAX_PLANES = 128;
+const MAX_PLANES = 220;
 const TAU = Math.PI * 2;
 
 function ring(shape: ShapeId, count: number, size: number, y: number, turn = 0) {
@@ -37,8 +37,14 @@ function points(shape: ShapeId) {
   ];
 }
 
-export function gemGeometry(shape: ShapeId) {
-  const geometry = new ConvexGeometry(points(shape));
+export const gemGeometry = (shape: ShapeId) => gemFromPoints(points(shape));
+
+/** The vertices a cut shape is made from. */
+export const gemPoints = (shape: ShapeId) => points(shape);
+
+/** A stone as the convex hull of any points, with its flat faces listed for the shader. */
+export function gemFromPoints(vertices: THREE.Vector3[]) {
+  const geometry = new ConvexGeometry(vertices);
   const position = geometry.getAttribute("position");
   const planes: THREE.Vector4[] = [];
   const triangle = new THREE.Triangle();

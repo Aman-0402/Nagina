@@ -28,15 +28,19 @@ Sample jewellery website, one of the portfolio demos. React 19, TypeScript, Vite
 | `src/jewel/build.ts` | Every ring setting and ready piece, from code |
 | `src/jewel/view.ts` | Renderer, build-up, drag to turn, glints |
 | `src/jewel/stills.ts` | Dev only: draws the pictures in `public/pieces/` |
+| `src/jewel/film.ts` | Dev only: the opening film (rough stone, four cuts, set into its ring), saved frame by frame into `public/intro.mp4` |
 | `src/JewelStage.tsx` | Picture or live 3D |
 | `src/Header.tsx` | Top bar; below 900px the pages sit in a panel behind one button |
 | `src/Home.tsx`, `Designer.tsx`, `Collection.tsx`, `Size.tsx`, `Pages.tsx` | Home; ring designer; collection, 3D window and tray; size finder; about and visit |
-| `src/Intro.tsx` | The stone that is cut facet by facet, once per visit; `?intro` replays it |
+| `src/Intro.tsx` | Plays the film on the home page, once per visit; a drawn stone if it cannot play; `?intro` replays it |
 
 Each page is its own HTML file (`data-page` picks what to show). Phones see pictures and load three.js only after a change, "Turn it in 3D" or opening a piece. After changing how a piece looks, draw its picture again: in the dev server call `mountStill(id, 900)` from `src/jewel/stills.ts`, screenshot with a transparent background and save as 800px WebP.
 
+To remake the film: in the dev server call `const f = await mountFilm(720, 2)` from `src/jewel/film.ts`, save `f.frame(i / 30)` for each frame up to `LENGTH`, then encode with ffmpeg as H.264 (`-crf 26 -x264-params aq-mode=3:aq-strength=1.2 -pix_fmt yuv420p -movflags +faststart -an`, BT.709). Its last frame should match the ring on the home page.
+
 ## Progress
 
+- 2026-12-21: new opening: a film of a rough stone cut and set into its ring (replaces the line drawing; home page only).
 - 2026-12-21: first version: home, ring designer, collection, ring size, about, visit; ray-traced stones; price split.
 
 ## Still to do
