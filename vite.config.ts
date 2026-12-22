@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
+import { recover } from "./recover";
 
 // Content Security Policy, added to the built page only (the dev server needs inline scripts).
 const csp: Plugin = {
@@ -21,7 +22,7 @@ const html = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 export default defineConfig(({ command }) => ({
   // GitHub Pages serves the site under /Nagina/.
   base: command === "build" ? "/Nagina/" : "/",
-  plugins: [react(), csp],
+  plugins: [recover(), react(), csp],
   // One HTML file per page. All of them load the same script, which picks the page from data-page.
   build: {
     rollupOptions: {

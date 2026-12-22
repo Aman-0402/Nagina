@@ -41,6 +41,7 @@ To remake the film: in the dev server call `const f = await mountFilm(720, 2)` f
 
 ## Progress
 
+- 2026-12-22: `recover.ts` (a build plugin) adds `recover.js` to every page: if a script or stylesheet of the site 404s after a deploy (old cached HTML), the page reloads once by itself instead of staying blank.
 - 2026-12-21: new opening: a film of a rough stone cut and set into its ring (replaces the line drawing; home page only).
 - 2026-12-22: 3D moved to a worker. Starting it had frozen the page for up to half a second.
 - 2026-12-21: first version: home, ring designer, collection, ring size, about, visit; ray-traced stones; price split.
