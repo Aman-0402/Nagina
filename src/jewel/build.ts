@@ -10,7 +10,8 @@ const UP = new THREE.Vector3(0, 1, 0);
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 /** Materials and shapes that are kept between rebuilds. */
-export function makeKit(env: THREE.CubeTexture, bounces: number) {
+export function makeKit(first: THREE.CubeTexture, bounces: number) {
+  let env = first;
   const metals = new Map<string, THREE.MeshStandardMaterial>();
   const shapes = new Map<ShapeId, THREE.BufferGeometry>();
   const gems = new Map<string, THREE.ShaderMaterial>();
@@ -51,6 +52,11 @@ export function makeKit(env: THREE.CubeTexture, bounces: number) {
     shape,
     gem,
     keep,
+    /** Swap the light the stones reflect (a new mood), including stones already made. */
+    setEnv(next: THREE.CubeTexture) {
+      env = next;
+      for (const m of gems.values()) m.uniforms.env.value = next;
+    },
     dispose() {
       for (const item of keep) (item as { dispose: () => void }).dispose();
     },

@@ -35,7 +35,7 @@ export function Designer() {
       <h1>Design your ring</h1>
       <div className="designer-grid">
         <div className="bench">
-          <JewelStage spec={ring} still={`ring-${ring.style}`} alt={`A ${describe(ring)}`} sway />
+          <JewelStage spec={ring} still={`ring-${ring.style}`} alt={`A ${describe(ring)}`} sway controls />
           <p className="bench-price" aria-live="polite"><strong>{rupees(bill.total)}</strong><span>{describe(ring)}</span></p>
         </div>
 

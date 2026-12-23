@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { ArrowRight, MessageCircle, Ruler } from "lucide-react";
 import { JewelStage } from "./JewelStage";
-import { exchangeValue, rupees, shopStatus, whatsappUrl } from "./logic.js";
+import { Finder } from "./Finder";
+import { countDesigns, exchangeValue, rupees, shopStatus, whatsappUrl } from "./logic.js";
 import { href } from "./nav";
 import { billOf, describe, designHref, gramRate, picture, Slip } from "./shared";
-import { KARATS, METALS, PLACE, RATES, RING, STONES, type KaratId, type Ring } from "./site";
+import { CARATS, KARATS, METALS, PIECES, PLACE, RATES, RING, SHAPES, STONES, STYLES, type KaratId, type Ring } from "./site";
 
 const HERO_STONES = STONES.filter((s) => ["diamond", "ruby", "emerald", "sapphire"].includes(s.id));
 const SHOP = [
@@ -12,6 +13,14 @@ const SHOP = [
   { kind: "earrings", name: "Earrings", id: "jhumka" },
   { kind: "necklaces", name: "Necklaces", id: "rani" },
   { kind: "bangles", name: "Bangles", id: "kada" },
+];
+
+const DESIGNS = countDesigns({ styles: STYLES, shapes: SHAPES, stones: STONES, carats: CARATS, metals: METALS, karats: KARATS });
+const FACTS: [string, string][] = [
+  [DESIGNS.toLocaleString("en-IN"), "ring designs you can make"],
+  [String(PIECES.length), "ready pieces to try on"],
+  [KARATS.map((k) => `${k.id}K`).join(" · "), "hallmarked gold purities"],
+  ["₹0", "paid on this website. You pay at the shop"],
 ];
 
 function Exchange() {
@@ -63,7 +72,7 @@ export function Home() {
             </div>
           </div>
           <div className="hero-ring">
-            <JewelStage spec={ring} still="ring-halo" alt={`A ${describe(ring)}`} sway />
+            <JewelStage spec={ring} still="ring-halo" alt={`A ${describe(ring)}`} sway controls />
             <div className="try">
               <div className="swatches" role="group" aria-label="Stone">
                 {HERO_STONES.map((s) => <button key={s.id} type="button" style={{ background: s.swatch }} aria-label={s.name} title={s.name} aria-pressed={ring.stone === s.id} onClick={() => set({ stone: s.id })} />)}
@@ -80,7 +89,13 @@ export function Home() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="shop-by">
+      <ul className="facts wrap" aria-label="Nagina in numbers">
+        {FACTS.map(([big, small]) => <li key={small}><strong>{big}</strong><span>{small}</span></li>)}
+      </ul>
+
+      <Finder />
+
+      <section className="section tint" aria-labelledby="shop-by">
         <div className="wrap">
           <h2 id="shop-by">What are you looking for?</h2>
           <ul className="kinds">

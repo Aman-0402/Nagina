@@ -41,6 +41,7 @@ To remake the film: in the dev server call `const f = await mountFilm(720, 2)` f
 
 ## Progress
 
+- 2026-12-23: upgrade. The 3D ring now has a control bar (Home and Designer, shown once 3D is ready): light moods Shop, Day and Diya (`studio(renderer, mood)` rebuilds the lighting; `kit.setEnv` swaps what stones reflect; exposure per mood in `EXPOSURE`), turn left and right, turn by itself (hidden with reduced motion), closer, further and reset (scene messages `mood`, `nudge`, `auto`, `zoom`, `reset`). A finder on Home (`Finder.tsx`: occasion, look and budget give up to three pieces, built from `pickJewellery`, `biggestCarat` and the tables in `site.ts`; rings use the first `LOOK_RINGS` recipe that fits the money). A facts band (design count from `countDesigns`), two made-up team badges on About, address and Call and WhatsApp buttons in the footer, base type 18px. The finder's ring pictures are the setting stills, so they say to open the designer for the exact metal and stone.
 - 2026-12-22: `recover.ts` (a build plugin) adds `recover.js` to every page: if a script or stylesheet of the site 404s after a deploy (old cached HTML), the page reloads once by itself instead of staying blank.
 - 2026-12-21: new opening: a film of a rough stone cut and set into its ring (replaces the line drawing; home page only).
 - 2026-12-22: 3D moved to a worker. Starting it had frozen the page for up to half a second.

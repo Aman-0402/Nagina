@@ -26,7 +26,12 @@ export default function App() {
           <div>
             <p className="brand">{PLACE.name}</p>
             <p>{PLACE.tagline}</p>
+            <p>{PLACE.address}</p>
             <p>{PLACE.hoursText}</p>
+            <p className="foot-actions">
+              <a className="btn small" href={`tel:+91${PLACE.phone}`}><Phone size={16} aria-hidden />Call</a>
+              <a className="btn small" href={hello} target="_blank" rel="noreferrer"><MessageCircle size={16} aria-hidden />WhatsApp</a>
+            </p>
           </div>
           <nav aria-label="Footer pages">
             {NAV.map(({ label, slug }) => <a key={label} href={href(slug)}>{label}</a>)}

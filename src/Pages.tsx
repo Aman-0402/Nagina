@@ -13,6 +13,11 @@ const FAQ = [
   ["How do I pay?", "At the shop. This website takes no payment."],
 ];
 
+const TEAM = [
+  { name: "Hemant Soni", role: "Head goldsmith", line: "Sets stones and checks every claw before a ring leaves the bench." },
+  { name: "Riddhi Patel", role: "Stone and hallmark desk", line: "Weighs, tests and explains the certificate in plain words." },
+];
+
 export function About() {
   return (
     <div className="page wrap">
@@ -25,6 +30,21 @@ export function About() {
         </div>
         <img className="on-velvet" src={picture("jhumka")} alt="A pair of gold jhumka with ruby flower tops" width={800} height={800} />
       </div>
+
+      <h2>The people at the counter</h2>
+      <ul className="team">
+        {TEAM.map((t) => (
+          <li key={t.name}>
+            <span className="badge" aria-hidden>{t.name.split(" ").map((w) => w[0]).join("")}</span>
+            <div>
+              <h3>{t.name}</h3>
+              <p>{t.role}</p>
+              <p className="fine">{t.line}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="fine">Sample profiles with made-up names. A real shop shows its own goldsmith and staff here.</p>
 
       <h2>What the stamps mean</h2>
       <table className="stamps">

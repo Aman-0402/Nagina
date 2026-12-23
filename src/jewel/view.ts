@@ -1,14 +1,20 @@
 // The page's side of the 3D view: owns the canvas, watches its size and the pointer, and hands
 // the drawing to a worker. Browsers that cannot draw in a worker draw here instead.
+import type { Mood } from "../site";
 import type { FromScene, Spec, Start, ToScene } from "./scene";
 
 export type { Spec };
-export type View = { show: (spec: Spec) => void; dispose: () => void };
+export type View = {
+  show: (spec: Spec) => void;
+  /** The extra controls: light mood, a push left or right, turning by itself, closer or further, and back to the start. */
+  send: (message: Extract<ToScene, { type: "mood" | "nudge" | "auto" | "zoom" | "reset" }>) => void;
+  dispose: () => void;
+};
 
 export function startView(
   host: HTMLElement,
   spec: Spec,
-  { sway = false, glint = true, onReady = () => {}, onLost = () => {} } = {},
+  { sway = false, glint = true, mood = "shop" as Mood, onReady = () => {}, onLost = () => {} } = {},
 ): View {
   let canvas: HTMLCanvasElement;
   let send: (message: ToScene) => void = () => {};
@@ -19,6 +25,7 @@ export function startView(
   let gone = false;
 
   const options = (): Start => ({
+    mood,
     spec: current,
     sway,
     glint,
@@ -101,6 +108,10 @@ export function startView(
     show(next) {
       current = next;
       send({ type: "show", spec: next });
+    },
+    send(message) {
+      if (message.type === "mood") mood = message.mood;
+      send(message);
     },
     dispose() {
       gone = true;

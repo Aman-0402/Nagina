@@ -1,18 +1,34 @@
 // Draws one piece: turns it with a drag and lets it glint. Frames are drawn only while it is on
 // screen. Nothing here touches the page, so it runs in a worker (see view.ts).
 import * as THREE from "three";
-import type { Kind, Ring } from "../site";
+import type { Kind, Mood, Ring } from "../site";
 import { buildPiece, buildRing, disposeJewel, makeKit } from "./build";
-import { studio } from "./studio";
+import { EXPOSURE, studio } from "./studio";
 
 export type Spec = Ring | { piece: string; kind: Kind };
-export type Start = { spec: Spec; sway: boolean; glint: boolean; still: boolean; wide: boolean; ratio: number; width: number; height: number; visible: boolean };
+export type Start = {
+  mood: Mood;
+  spec: Spec;
+  sway: boolean;
+  glint: boolean;
+  still: boolean;
+  wide: boolean;
+  ratio: number;
+  width: number;
+  height: number;
+  visible: boolean;
+};
 export type ToScene =
   | { type: "resize"; width: number; height: number }
   | { type: "visible"; on: boolean }
   | { type: "down" | "move"; x: number }
   | { type: "up" }
   | { type: "show"; spec: Spec }
+  | { type: "mood"; mood: Mood }
+  | { type: "nudge"; dir: -1 | 1 }
+  | { type: "auto"; on: boolean }
+  | { type: "zoom"; dir: -1 | 1 }
+  | { type: "reset" }
   | { type: "dispose" };
 export type FromScene = "ready" | "lost" | "failed";
 
@@ -58,9 +74,10 @@ export function createScene(canvas: HTMLCanvasElement | OffscreenCanvas, start: 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(ratio);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = EXPOSURE[start.mood];
 
   const scene = new THREE.Scene();
-  const light = studio(renderer);
+  let light = studio(renderer, start.mood);
   scene.environment = light.metal;
   const kit = makeKit(light.stones, wide ? 5 : 4);
   const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 100);
@@ -69,7 +86,9 @@ export function createScene(canvas: HTMLCanvasElement | OffscreenCanvas, start: 
 
   const star = starTexture();
   const stars = Array.from({ length: 6 }, () => {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: star, blending: THREE.AdditiveBlending, depthTest: false, transparent: true }));
+    const s = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: star, blending: THREE.AdditiveBlending, depthTest: false, transparent: true }),
+    );
     s.visible = false;
     scene.add(s);
     return s;
@@ -79,6 +98,9 @@ export function createScene(canvas: HTMLCanvasElement | OffscreenCanvas, start: 
   let jewel: THREE.Group | null = null;
   let distance = 0;
   let goal = 10;
+  let base = 10;
+  let zoom = 1;
+  let auto = false;
   let size = 1;
   const centre = new THREE.Vector3();
   let spin = 0;
@@ -97,7 +119,8 @@ export function createScene(canvas: HTMLCanvasElement | OffscreenCanvas, start: 
     const high = span.y * Math.cos(tilt) + span.z * Math.sin(tilt);
     const wide = Math.max(span.x, span.z * 0.85);
     size = Math.max(span.x, span.y);
-    goal = (Math.max(high / 2 / half, wide / 2 / (half * camera.aspect)) + span.z / 2) * 1.14;
+    base = (Math.max(high / 2 / half, wide / 2 / (half * camera.aspect)) + span.z / 2) * 1.14;
+    goal = base * zoom;
     if (!distance || still) distance = goal;
   }
 
@@ -131,6 +154,10 @@ export function createScene(canvas: HTMLCanvasElement | OffscreenCanvas, start: 
     if (!down && Math.abs(spin) > 0.0005) {
       turn += spin * step;
       spin *= 0.93 ** step;
+      moving = true;
+    }
+    if (auto && !down && !still) {
+      turn += 0.007 * step;
       moving = true;
     }
     if (Math.abs(goal - distance) > 0.003) {
@@ -238,6 +265,38 @@ export function createScene(canvas: HTMLCanvasElement | OffscreenCanvas, start: 
         if (!ready) break;
         rebuild();
         lastDraw = 0;
+        wake();
+        break;
+      case "mood": {
+        const next = studio(renderer, message.mood);
+        scene.environment = next.metal;
+        kit.setEnv(next.stones);
+        light.dispose();
+        light = next;
+        renderer.toneMappingExposure = EXPOSURE[message.mood];
+        lastDraw = 0;
+        wake();
+        break;
+      }
+      case "nudge":
+        spin = message.dir * 0.06;
+        wake();
+        break;
+      case "auto":
+        auto = message.on && !still;
+        wake();
+        break;
+      case "zoom":
+        zoom = clamp(zoom * (message.dir > 0 ? 0.82 : 1.22), 0.5, 1.5);
+        goal = base * zoom;
+        wake();
+        break;
+      case "reset":
+        turn = 0;
+        spin = 0;
+        zoom = 1;
+        auto = false;
+        goal = base;
         wake();
         break;
       case "dispose":
