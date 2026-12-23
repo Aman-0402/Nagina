@@ -118,3 +118,81 @@ export const PIECES: Piece[] = [
   { id: "kada", name: "Rajwadi kada", kind: "bangles", metal: "yellow", karat: 22, grams: 32, stones: 0, about: "Broad, with hand-set beading" },
   { id: "dori", name: "Dori bangles, pair", kind: "bangles", metal: "yellow", karat: 22, grams: 18, stones: 0, about: "Twisted rope, light to wear" },
 ];
+
+/** Light for the 3D view: how a shop counter, a window and a lit diya show the same piece. */
+export type Mood = "shop" | "day" | "diya";
+export const MOODS: { id: Mood; name: string; hint: string }[] = [
+  { id: "shop", name: "Shop", hint: "Counter spotlights, the way a shop shows it" },
+  { id: "day", name: "Day", hint: "Soft window light, the way it looks outdoors" },
+  { id: "diya", name: "Diya", hint: "Warm flame light, the way it looks at a festival" },
+];
+
+/** The ring finder on the home page: what it is for, the look and the money. */
+export type OccasionId = "engagement" | "anniversary" | "wedding" | "gift" | "daily" | "treat";
+export const OCCASIONS: { id: OccasionId; name: string }[] = [
+  { id: "engagement", name: "Engagement" },
+  { id: "anniversary", name: "Anniversary" },
+  { id: "wedding", name: "Wedding" },
+  { id: "gift", name: "A gift" },
+  { id: "daily", name: "Daily wear" },
+  { id: "treat", name: "A treat for me" },
+];
+
+export type LookId = "classic" | "modern" | "colourful";
+export const LOOKS: { id: LookId; name: string; hint: string }[] = [
+  { id: "classic", name: "Classic", hint: "Warm yellow gold, clear diamonds" },
+  { id: "modern", name: "Modern", hint: "White or rose gold, clean lines" },
+  { id: "colourful", name: "Colourful", hint: "Ruby, emerald, sapphire" },
+];
+
+export const FIND_BUDGETS = [
+  { id: "50", name: "Up to ₹50,000", max: 50000 },
+  { id: "100", name: "Up to ₹1,00,000", max: 100000 },
+  { id: "250", name: "Up to ₹2,50,000", max: 250000 },
+  { id: "500", name: "Up to ₹5,00,000", max: 500000 },
+];
+
+/** Which occasions each ring setting suits. */
+export const STYLE_FOR: Record<StyleId, OccasionId[]> = {
+  solitaire: ["engagement", "daily", "gift"],
+  halo: ["engagement", "anniversary", "treat"],
+  trilogy: ["anniversary", "engagement", "gift"],
+  pave: ["daily", "treat", "gift"],
+  bezel: ["daily", "treat"],
+  band: ["anniversary", "wedding", "gift"],
+};
+
+/** What each ready piece suits and how it looks. */
+export const PIECE_FOR: Record<string, { occasions: OccasionId[]; looks: LookId[] }> = {
+  sitara: { occasions: ["engagement", "daily", "gift"], looks: ["modern"] },
+  gulab: { occasions: ["treat", "anniversary", "gift"], looks: ["colourful"] },
+  triveni: { occasions: ["anniversary", "treat"], looks: ["colourful", "modern"] },
+  jhumka: { occasions: ["wedding", "treat", "gift"], looks: ["classic", "colourful"] },
+  tara: { occasions: ["daily", "gift"], looks: ["modern"] },
+  boond: { occasions: ["gift", "treat"], looks: ["colourful"] },
+  hariyali: { occasions: ["gift", "daily"], looks: ["colourful"] },
+  mangalsutra: { occasions: ["wedding"], looks: ["classic"] },
+  rani: { occasions: ["wedding"], looks: ["classic"] },
+  kada: { occasions: ["wedding", "gift"], looks: ["classic"] },
+  dori: { occasions: ["daily", "wedding"], looks: ["classic"] },
+};
+
+/** Ring recipes for each look, tried in order until one fits the money. */
+export const LOOK_RINGS: Record<LookId, Pick<Ring, "stone" | "metal" | "karat" | "shape">[]> = {
+  classic: [
+    { stone: "diamond", metal: "yellow", karat: 18, shape: "round" },
+    { stone: "lab", metal: "yellow", karat: 18, shape: "round" },
+    { stone: "lab", metal: "yellow", karat: 14, shape: "round" },
+  ],
+  modern: [
+    { stone: "diamond", metal: "white", karat: 18, shape: "oval" },
+    { stone: "lab", metal: "white", karat: 18, shape: "oval" },
+    { stone: "lab", metal: "rose", karat: 14, shape: "oval" },
+  ],
+  colourful: [
+    { stone: "ruby", metal: "yellow", karat: 18, shape: "cushion" },
+    { stone: "sapphire", metal: "white", karat: 18, shape: "cushion" },
+    { stone: "emerald", metal: "yellow", karat: 18, shape: "emerald" },
+    { stone: "amethyst", metal: "rose", karat: 14, shape: "cushion" },
+  ],
+};

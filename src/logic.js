@@ -117,3 +117,35 @@ export const niceDate = (date) =>
 function round2(n) {
   return Math.round(n * 100) / 100;
 }
+
+/**
+ * How many different rings the designer can make. A band has no stone shape; gold in 22K is yellow only,
+ * the other purities come in every colour.
+ */
+export function countDesigns({ styles, shapes, stones, carats, metals, karats }) {
+  const settings = styles.filter((s) => s.id !== "band").length * shapes.length + styles.filter((s) => s.id === "band").length;
+  const golds = karats.filter((k) => k.id !== 22).length * metals.length + karats.filter((k) => k.id === 22).length;
+  return settings * stones.length * carats.length * golds;
+}
+
+/**
+ * The best pieces for what someone asked for. Each candidate is `{ group, occasions, looks, total }`.
+ * It must suit the occasion and fit the money. A matching look counts for more, then the one that
+ * uses more of the budget (a bigger stone or heavier gold). One per group, so the picks differ.
+ */
+export function pickJewellery({ occasion, look, max }, candidates, count = 3) {
+  const seen = new Set();
+  return candidates
+    .filter((c) => c.total <= max && c.occasions.includes(occasion))
+    .map((c) => ({ c, score: c.looks.includes(look) ? 1 : 0 }))
+    .sort((a, b) => b.score - a.score || b.c.total - a.c.total || String(a.c.group).localeCompare(String(b.c.group)))
+    .map(({ c }) => c)
+    .filter((c) => !seen.has(c.group) && seen.add(c.group))
+    .slice(0, count);
+}
+
+/** The biggest stone size that keeps a ring inside the money, or null when even the smallest does not. */
+export function biggestCarat(carats, totalFor, max) {
+  const fits = carats.filter((c) => totalFor(c) <= max);
+  return fits.length ? Math.max(...fits) : null;
+}

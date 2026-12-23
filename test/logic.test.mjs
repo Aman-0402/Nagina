@@ -67,3 +67,38 @@ test("shop hours and the weekly day off", () => {
   assert.equal(shopStatus(hours, new Date("2026-12-20T15:00:00Z")).text, "Closed now, opens on Tuesday at 11 am");
   assert.equal(shopStatus(hours, new Date("2026-12-21T06:30:00Z")).text, "Closed now, opens tomorrow at 11 am");
 });
+
+import { biggestCarat, countDesigns, pickJewellery } from "../src/logic.js";
+
+test("the design count follows the lists", () => {
+  const lists = {
+    styles: [{ id: "solitaire" }, { id: "halo" }, { id: "band" }],
+    shapes: [1, 2, 3].map((id) => ({ id })),
+    stones: [1, 2].map((id) => ({ id })),
+    carats: [0.5, 1],
+    metals: [1, 2, 3].map((id) => ({ id })),
+    karats: [{ id: 14 }, { id: 18 }, { id: 22 }],
+  };
+  // (2 styles x 3 shapes + the band) x 2 stones x 2 carats x (2 purities x 3 colours + 22K yellow)
+  assert.equal(countDesigns(lists), 7 * 2 * 2 * 7);
+});
+
+test("the finder keeps to the money and the occasion, and picks one of each group", () => {
+  const pool = [
+    { group: "a", occasions: ["gift"], looks: ["modern"], total: 40000 },
+    { group: "a", occasions: ["gift"], looks: ["modern"], total: 30000 },
+    { group: "b", occasions: ["gift"], looks: ["classic"], total: 45000 },
+    { group: "c", occasions: ["gift"], looks: ["modern"], total: 20000 },
+    { group: "d", occasions: ["wedding"], looks: ["modern"], total: 10000 },
+    { group: "e", occasions: ["gift"], looks: ["modern"], total: 90000 },
+  ];
+  const picks = pickJewellery({ occasion: "gift", look: "modern", max: 50000 }, pool);
+  assert.deepEqual(picks.map((p) => [p.group, p.total]), [["a", 40000], ["c", 20000], ["b", 45000]]);
+  assert.deepEqual(pickJewellery({ occasion: "gift", look: "modern", max: 5000 }, pool), []);
+});
+
+test("the biggest stone that fits", () => {
+  const total = (c) => c * 40000;
+  assert.equal(biggestCarat([0.3, 0.5, 1, 2], total, 50000), 1);
+  assert.equal(biggestCarat([0.3, 0.5], total, 1000), null);
+});
