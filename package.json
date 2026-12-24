@@ -1,6 +1,8 @@
 {
   "name": "nagina",
   "private": true,
+  "author": "Aman Raj (Aman-0402) <https://aman-0402.github.io/freelancer/>",
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -50,3 +50,7 @@ To remake the film: in the dev server call `const f = await mountFilm(720, 2)` f
 ## Still to do
 
 - A real shop's name, phone, address, BIS registration, daily gold rate, stone prices and its own photos before use.
+
+## Copyright header
+
+Every source file starts with the copyright notice from LICENSE (`/*! ... */` in ts, tsx, js, mjs and css; an HTML comment in html). Put the same notice at the top of every new file and never remove it. Keep `LICENSE`, the README section and the package.json author and license fields.

@@ -13,3 +13,7 @@ A sample website for a jewellery shop. The business, its gold rates, prices and 
 - **About and Visit**
 
 Nothing is paid or stored on a server. Built with React, TypeScript, Vite and three.js.
+
+## Copyright and license
+
+Copyright (c) 2026 Aman Raj (GitHub: Aman-0402). All rights reserved. This is a proprietary demo. You may view the live site, but the code, design and text may not be copied, reused or used to train or prompt AI tools without written permission. See [LICENSE](LICENSE). Libraries and photos keep their own licenses. To ask for permission or a website like this: https://aman-0402.github.io/freelancer/contact/
